@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Global",
+  "description": "Global startup operations showcase and real-time flight ticket schedule and next-flight availability platform.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
