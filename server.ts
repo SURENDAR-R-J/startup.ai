@@ -2,16 +2,16 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import {
-  Content,
-  FunctionDeclaration,
+  type Content,
+  type FunctionDeclaration,
   GoogleGenAI,
-  Part,
+  type Part,
   ThinkingLevel,
   Type,
 } from '@google/genai';
 import {
   AIRPORT_HUBS,
-  CabinClass,
+  type CabinClass,
   CORRIDORS,
   FLIGHT_SCHEDULES,
   STARTUP_EVENTS,
@@ -274,27 +274,40 @@ function resolveAirportCode(raw?: unknown): string {
   return cleaned;
 }
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
-// Shared server-side Gemini clients (never expose GEMINI_API_KEY to browser)
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+// Shared server-side Gemini clients (lazily initialized, never expose GEMINI_API_KEY to browser)
+let cachedAi: GoogleGenAI | null = null;
+let cachedTtsAi: GoogleGenAI | null = null;
 
-const ttsAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  apiVersion: 'v1beta',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+function getAiClient(): GoogleGenAI {
+  if (!cachedAi) {
+    cachedAi = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return cachedAi;
+}
+
+function getTtsAiClient(): GoogleGenAI {
+  if (!cachedTtsAi) {
+    cachedTtsAi = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return cachedTtsAi;
+}
 
 // In-memory order ledger synced with client reservations
 let ordersLedger: BookedTicketRecord[] = [];
@@ -365,7 +378,7 @@ function buildCompactHubsText(): string {
   ).join(' | ');
 }
 
-async function startServer() {
+export function createApiApp() {
   const app = express();
   app.use(express.json({ limit: '15mb' }));
 
@@ -430,6 +443,7 @@ async function startServer() {
         '"title", "city", "country", "dateLabel", "summary", "recommendedOriginCode", "recommendedDestCode".',
       ].join('\n');
 
+      const ai = getAiClient();
       const searchRes = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: prompt,
@@ -512,6 +526,7 @@ async function startServer() {
     }
 
     try {
+      const ai = getAiClient();
       const cleanBase64 = rawAudio.includes(',') ? rawAudio.split(',')[1] : rawAudio;
       const wakeParts = [
         { inlineData: { mimeType, data: cleanBase64 } },
@@ -642,6 +657,8 @@ async function startServer() {
     ordersLedger = activeOrders;
 
     try {
+      const ai = getAiClient();
+      const ttsAi = getTtsAiClient();
       const callWithRetry = async <T,>(fn: () => Promise<T>): Promise<T> => {
         let lastErr: unknown;
         for (let attempt = 0; attempt < 3; attempt++) {
@@ -661,7 +678,8 @@ async function startServer() {
       // 1. Transcribe audio if provided (~0.7s via gemini-3.5-transcribe, fast fallback to flash-lite)
       let userQuery = rawText;
       if (rawAudio && !userQuery) {
-        const cleanBase64 = rawAudio.includes(',') ? rawAudio.split(',')[1] : rawAudio;
+        const ai = getAiClient();
+      const cleanBase64 = rawAudio.includes(',') ? rawAudio.split(',')[1] : rawAudio;
         const audioParts: Part[] = [
           { inlineData: { mimeType, data: cleanBase64 } },
           {
@@ -1203,7 +1221,7 @@ async function startServer() {
               },
             }),
             new Promise<never>((_, reject) =>
-              setTimeout(() => reject(new Error('TTS_TIMEOUT')), 4500)
+              setTimeout(() => reject(new Error('TTS_TIMEOUT')), 12000)
             ),
           ]);
 
@@ -1218,9 +1236,12 @@ async function startServer() {
             console.info(`Neural TTS daily free-tier limit reached; switching to browser speech for ${retrySeconds}s.`);
             ttsWarning =
               'Daily free-tier Gemini TTS quota reached (using browser speech). Add a billing-enabled key in Settings > Secrets for higher TTS quota.';
+          } else if (msg === 'TTS_TIMEOUT') {
+            console.info('Neural TTS timed out; using browser speech synthesis for this turn.');
+            ttsWarning = 'Using fast browser speech synthesis.';
           } else {
-            ttsCooldownUntil = Date.now() + 60 * 1000;
-            console.info('Neural TTS paused briefly; using browser speech synthesis.');
+            ttsCooldownUntil = Date.now() + 30 * 1000;
+            console.info('Neural TTS paused briefly; using browser speech synthesis.', msg.slice(0, 120));
             ttsWarning = 'Using fast browser speech synthesis.';
           }
         }
@@ -1255,6 +1276,12 @@ async function startServer() {
     }
   });
 
+  return app;
+}
+
+async function startServer() {
+  const app = createApiApp();
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -1275,7 +1302,9 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start Meridian Global server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start Meridian Global server:', err);
+    process.exit(1);
+  });
+}

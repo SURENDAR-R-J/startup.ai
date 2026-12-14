@@ -666,7 +666,9 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
           data = {};
         }
         if (!response.ok) {
-          throw new Error(data.error || 'Voice assistant request failed.');
+          throw new Error(
+            data.error || `Voice assistant request failed (${response.status}).`
+          );
         }
 
         const timeLabel = new Date().toLocaleTimeString([], {
@@ -824,7 +826,10 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
-      const audioCtx = new AudioContext();
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const audioCtx = new AudioCtx();
       if (audioCtx.state === 'suspended') {
         await audioCtx.resume().catch(() => {});
       }

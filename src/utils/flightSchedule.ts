@@ -1,4 +1,4 @@
-import { CabinClass, FlightOption } from '../data/startupData';
+import type { CabinClass, FlightOption } from '../data/startupData.ts';
 
 export interface EvaluatedFlight {
   flight: FlightOption;
