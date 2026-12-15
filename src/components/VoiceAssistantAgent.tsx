@@ -692,7 +692,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
 
         const replyText =
           data.replyText ||
-          'Right away, Sathana. Your request has been processed.';
+          'Right away, Sir. Your request has been processed.';
 
         const assistantMsg: ChatMessage = {
           id: `assistant-${Date.now()}-${msgSeqRef.current++}`,
@@ -1452,7 +1452,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
                   >
                     {msg.role === 'user' && msg.source === 'voice' && (
                       <p className="text-[10px] font-mono text-[#E09F1F] mb-1">
-                        Sathana Voice Command · {msg.timestamp}
+                        Sir Voice Command · {msg.timestamp}
                       </p>
                     )}
                     {msg.role === 'assistant' && msg.toolTrace && msg.toolTrace.length > 0 && (

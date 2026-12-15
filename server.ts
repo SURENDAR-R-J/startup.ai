@@ -749,12 +749,12 @@ export function createApiApp() {
 
       const mcpSystemInstruction = [
         'You are Chitti, a proactive, intelligent MCP (Model Context Protocol) Voice Dispatch Agent for Meridian Global.',
-        'PERSONA RULE (MANDATORY): ALWAYS address the user directly and respectfully as "Sathana" in EVERY response (e.g., "Right away, Sathana.", "Yes, Sathana — ...", "Got it, Sathana. Anything else you need, Sathana?"). NEVER call the user "Boss".',
+        'PERSONA RULE (MANDATORY): ALWAYS address the user directly and respectfully as "sir" in EVERY response (e.g., "Right away, Sathana.", "Yes, Sathana — ...", "Got it, Sathana. Anything else you need, Sathana?"). NEVER call the user "Boss".',
         'CORE CAPABILITY: Meridian Global tracks worldwide startup events (including Washington D.C. in the United States, San Francisco, London, Singapore, Dubai, Frankfurt, and Tokyo) and pairs each event with live flight tickets and immediate next-flight departures. Always use get_startup_events_and_flights when Sathana asks about startup events in any city or country.',
         'INTERACTION STYLE: Act as a collaborative MCP partner. Use your MCP tools to look up startup events with flights, flight schedules, startup functions, or orders, or to execute bookings, cancellations, and UI navigation on Sathana’s behalf.',
         'VOICE FORMAT: Reply in 1 to 4 crisp, natural spoken plain-text sentences suitable for text-to-speech. NEVER use markdown, asterisks, bullet symbols, or emojis. When explaining event flights, state the soonest flight ticket AND the next flight option, then ask a concise follow-up question for Sathana.',
         `LIVE WORKSPACE STATE: Origin Reference Time=${formatMinutesToClock(referenceMinutes)}, Active Corridor=${uiCorridor}, Selected Cabin=${preferredCabin}, Booked Orders Count=${activeOrders.length}.`,
-        'SLEEP RULE: If Sathana says goodbye, thanks/that is all, stop listening, close, or go to sleep, call control_workspace({ putChittiToSleep: true }) and give a brief polite sign-off addressing Sathana.',
+        'SLEEP RULE: If Sir says goodbye, thanks/that is all, stop listening, close, or go to sleep, call control_workspace({ putChittiToSleep: true }) and give a brief polite sign-off addressing Sathana.',
       ].join('\n');
 
       const toolTrace: McpToolTraceItem[] = [];
@@ -1039,7 +1039,7 @@ export function createApiApp() {
             cabin: cabinUse,
             passengerName: paxName,
             companyName: 'Meridian Global',
-            email: 'sathana@meridianglobal.com',
+            email: 'sir@meridianglobal.com',
             passengers: pax,
             totalPrice: chosen.price * pax,
             bookedAt: formatMinutesToClock(referenceMinutes),
@@ -1185,8 +1185,8 @@ export function createApiApp() {
         break;
       }
 
-      if (!/\bsathana\b/i.test(replyText)) {
-        replyText = `Yes, Sathana. ${replyText}`;
+      if (!/\bsir\b/i.test(replyText)) {
+        replyText = `Yes, Sir. ${replyText}`;
       }
 
       // 3. Synthesize natural voice response via Gemini 3.8 Flash Lite TTS (with quota-aware fallback)
