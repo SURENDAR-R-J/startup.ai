@@ -309,13 +309,13 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
   const [textInput, setTextInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [micLevels, setMicLevels] = useState<number[]>([15, 22, 18, 26, 20, 14, 19]);
-  const [listeningHint, setListeningHint] = useState('Listening, Sathana... auto-sends on pause');
+  const [listeningHint, setListeningHint] = useState('Listening, Sir... auto-sends on pause');
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Chitti MCP Dispatch online, Sathana. Ask me about worldwide startup events—such as Washington D.C. or London—along with live flight tickets and next-flight availability.',
+      text: 'Chitti MCP Dispatch online, Sir. Ask me about worldwide startup events—such as Washington D.C. or London—along with live flight tickets and next-flight availability.',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -751,7 +751,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
         const msg =
           err instanceof Error
             ? err.message
-            : 'Unable to reach Chitti MCP Dispatch right now, Sathana.';
+            : 'Unable to reach Chitti MCP Dispatch right now, Sir.';
         setErrorMsg(msg);
       } finally {
         setIsProcessing(false);
@@ -815,7 +815,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
     setErrorMsg('');
     abortRecordingRef.current = false;
     hasSpeechRef.current = false;
-    setListeningHint('Listening, Sathana... speak your command');
+    setListeningHint('Listening, Sir... speak your command');
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setErrorMsg('Microphone capture is not supported in this browser. Please type your command below.');
@@ -865,7 +865,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
           if (!speechDetected) {
             speechDetected = true;
             hasSpeechRef.current = true;
-            setListeningHint('Hearing command, Sathana... auto-sends on pause');
+            setListeningHint('Hearing command, Sir... auto-sends on pause');
           }
           lastSoundAt = now;
         }
@@ -936,7 +936,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
 
         // Send if RMS triggered OR blob has enough encoded audio (>= 2000 bytes)
         if ((!heardSpeech && blob.size < 2000) || blob.size < 500) {
-          setErrorMsg('No speech detected, Sathana. Tap the mic and speak your command.');
+          setErrorMsg('No speech detected, Sir. Tap the mic and speak your command.');
           return;
         }
 
@@ -957,7 +957,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
       animFrameRef.current = window.setInterval(updateBars, 75);
     } catch {
       cleanupRecordingResources();
-      setErrorMsg('Microphone permission was denied or unavailable. You can still type your command below, Sathana.');
+      setErrorMsg('Microphone permission was denied or unavailable. You can still type your command below, Sir.');
     }
   }, [cleanupRecordingResources, stopPlayback, stopRecording, stopWakeListener]);
 
@@ -977,11 +977,11 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
 
       const cleanedCommand = (trailingCommand || '').replace(/^[,\s.:;!?-]+/, '').trim();
       if (cleanedCommand.length >= 4) {
-        setWakeBannerText(`Ready, Sathana · Running: "${cleanedCommand}"`);
+        setWakeBannerText(`Ready, Sir · Running: "${cleanedCommand}"`);
         stopWakeListener();
         sendToVoiceAgentRef.current({ textQuery: cleanedCommand, fromVoice: true });
       } else {
-        setWakeBannerText('Listening, Sathana — speak your command');
+        setWakeBannerText('Listening, Sir — speak your command');
         setTimeout(() => {
           if (!isRecordingRef.current && !isProcessingRef.current) {
             startRecordingRef.current();
@@ -1352,7 +1352,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
                   </h2>
                   <p className="text-[11px] text-slate-300 truncate">
                     {wakeBannerText ||
-                      `Standing by for you, Sathana · ${bookedTickets.length} ${bookedTickets.length === 1 ? 'order' : 'orders'} · ${selectedCorridor.origin}→${selectedCorridor.destination}`}
+                      `Standing by for you, Sir · ${bookedTickets.length} ${bookedTickets.length === 1 ? 'order' : 'orders'} · ${selectedCorridor.origin}→${selectedCorridor.destination}`}
                   </p>
                 </div>
               </div>
@@ -1366,7 +1366,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
                       ? 'bg-[#1b467a] text-[#E09F1F] border border-[#E09F1F]/50'
                       : 'bg-[#133258] text-slate-300 hover:text-white'
                   }`}
-                  title="Automatically listen for Sathana's next reply after Chitti finishes speaking"
+                  title="Automatically listen for Sir's next reply after Chitti finishes speaking"
                 >
                   {continuousDialogue ? 'Interactive Loop' : 'Single Turn'}
                 </button>
@@ -1498,7 +1498,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
               {isProcessing && (
                 <div className="flex items-center gap-2 text-xs text-slate-500 py-1">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D99B1C]" />
-                  <span>Executing MCP dispatch tools for Sathana...</span>
+                  <span>Executing MCP dispatch tools for Sir...</span>
                 </div>
               )}
 
@@ -1596,7 +1596,7 @@ export const VoiceAssistantAgent: React.FC<VoiceAssistantAgentProps> = ({
                   type="text"
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  placeholder='Speak or type a command for Chitti, Sathana (Alt+C or say "Chitti")...'
+                  placeholder='Speak or type a command for Chitti, Sir (Alt+C or say "Chitti")...'
                   disabled={isProcessing || isRecording}
                   className="flex-1 h-9 px-3 text-xs border border-slate-300 rounded-md focus:outline-2 focus:outline-[#E09F1F] disabled:bg-slate-50"
                 />

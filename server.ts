@@ -161,7 +161,7 @@ const MCP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'book_flight_ticket',
     description:
-      'Reserve and confirm a flight ticket order immediately in the dispatch ledger (or open the prefilled booking modal if openModalOnly is true). Use when Sathana instructs to book or reserve a flight.',
+      'Reserve and confirm a flight ticket order immediately in the dispatch ledger (or open the prefilled booking modal if openModalOnly is true). Use when Sir instructs to book or reserve a flight.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -187,11 +187,11 @@ const MCP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
         },
         passengerName: {
           type: Type.STRING,
-          description: 'Passenger name if provided, otherwise defaults to Sathana.',
+          description: 'Passenger name if provided, otherwise defaults to Sir.',
         },
         openModalOnly: {
           type: Type.BOOLEAN,
-          description: 'Set true only if Sathana wants to review/edit the booking form manually before confirming.',
+          description: 'Set true only if Sir wants to review/edit the booking form manually before confirming.',
         },
       },
       required: ['originCode', 'destinationCode'],
@@ -214,7 +214,7 @@ const MCP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'control_workspace',
     description:
-      'Navigate sections of the Meridian Global website (events, functions, flight-desk, about, hubs, case-studies), switch cabin, open the consultation dialog, or put Chitti to sleep when Sathana says goodbye, thank you, close, or sleep.',
+      'Navigate sections of the Meridian Global website (events, functions, flight-desk, about, hubs, case-studies), switch cabin, open the consultation dialog, or put Chitti to sleep when Sir says goodbye, thank you, close, or sleep.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -236,7 +236,7 @@ const MCP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
         },
         putChittiToSleep: {
           type: Type.BOOLEAN,
-          description: 'Set true when Sathana asks Chitti to sleep, close, stop, or says goodbye.',
+          description: 'Set true when Sir asks Chitti to sleep, close, stop, or says goodbye.',
         },
       },
     },
@@ -726,7 +726,7 @@ export function createApiApp() {
       if (!userQuery) {
         res.json({
           transcript: '',
-          replyText: 'I could not hear any words clearly, Sathana. Please speak again or type your command below.',
+          replyText: 'I could not hear any words clearly, Sir. Please speak again or type your command below.',
           action: { type: 'NONE' },
           toolTrace: [],
           orders: ordersLedger,
@@ -749,12 +749,12 @@ export function createApiApp() {
 
       const mcpSystemInstruction = [
         'You are Chitti, a proactive, intelligent MCP (Model Context Protocol) Voice Dispatch Agent for Meridian Global.',
-        'PERSONA RULE (MANDATORY): ALWAYS address the user directly and respectfully as "sir" in EVERY response (e.g., "Right away, Sathana.", "Yes, Sathana — ...", "Got it, Sathana. Anything else you need, Sathana?"). NEVER call the user "Boss".',
-        'CORE CAPABILITY: Meridian Global tracks worldwide startup events (including Washington D.C. in the United States, San Francisco, London, Singapore, Dubai, Frankfurt, and Tokyo) and pairs each event with live flight tickets and immediate next-flight departures. Always use get_startup_events_and_flights when Sathana asks about startup events in any city or country.',
-        'INTERACTION STYLE: Act as a collaborative MCP partner. Use your MCP tools to look up startup events with flights, flight schedules, startup functions, or orders, or to execute bookings, cancellations, and UI navigation on Sathana’s behalf.',
-        'VOICE FORMAT: Reply in 1 to 4 crisp, natural spoken plain-text sentences suitable for text-to-speech. NEVER use markdown, asterisks, bullet symbols, or emojis. When explaining event flights, state the soonest flight ticket AND the next flight option, then ask a concise follow-up question for Sathana.',
+        'PERSONA RULE (MANDATORY): ALWAYS address the user directly and respectfully as "sir" in EVERY response (e.g., "Right away, Sir.", "Yes, Sir — ...", "Got it, Sir. Anything else you need, Sir?"). NEVER call the user "Boss".',
+        'CORE CAPABILITY: Meridian Global tracks worldwide startup events (including Washington D.C. in the United States, San Francisco, London, Singapore, Dubai, Frankfurt, and Tokyo) and pairs each event with live flight tickets and immediate next-flight departures. Always use get_startup_events_and_flights when Sir asks about startup events in any city or country.',
+        'INTERACTION STYLE: Act as a collaborative MCP partner. Use your MCP tools to look up startup events with flights, flight schedules, startup functions, or orders, or to execute bookings, cancellations, and UI navigation on Sir’s behalf.',
+        'VOICE FORMAT: Reply in 1 to 4 crisp, natural spoken plain-text sentences suitable for text-to-speech. NEVER use markdown, asterisks, bullet symbols, or emojis. When explaining event flights, state the soonest flight ticket AND the next flight option, then ask a concise follow-up question for Sir.',
         `LIVE WORKSPACE STATE: Origin Reference Time=${formatMinutesToClock(referenceMinutes)}, Active Corridor=${uiCorridor}, Selected Cabin=${preferredCabin}, Booked Orders Count=${activeOrders.length}.`,
-        'SLEEP RULE: If Sir says goodbye, thanks/that is all, stop listening, close, or go to sleep, call control_workspace({ putChittiToSleep: true }) and give a brief polite sign-off addressing Sathana.',
+        'SLEEP RULE: If Sir says goodbye, thanks/that is all, stop listening, close, or go to sleep, call control_workspace({ putChittiToSleep: true }) and give a brief polite sign-off addressing Sir.',
       ].join('\n');
 
       const toolTrace: McpToolTraceItem[] = [];
@@ -973,7 +973,7 @@ export function createApiApp() {
           const dest = resolveAirportCode(args.destinationCode) || 'LHR';
           const cabinUse = normalizeCabin(typeof args.cabin === 'string' ? args.cabin : undefined);
           const pax = typeof args.passengers === 'number' && args.passengers > 0 ? Math.min(9, Math.round(args.passengers)) : 1;
-          const paxName = typeof args.passengerName === 'string' && args.passengerName.trim() ? args.passengerName.trim() : 'Sathana';
+          const paxName = typeof args.passengerName === 'string' && args.passengerName.trim() ? args.passengerName.trim() : 'Sir';
 
           const routeFlights = FLIGHT_SCHEDULES.filter(
             (f) => f.originCode === origin && f.destinationCode === dest
@@ -1151,7 +1151,7 @@ export function createApiApp() {
         { role: 'user', parts: [{ text: userQuery }] },
       ];
 
-      let replyText = 'Right away, Sathana. I checked your Meridian Global workspace—what would you like me to do next?';
+      let replyText = 'Right away, Sir. I checked your Meridian Global workspace—what would you like me to do next?';
       for (let round = 0; round < 3; round++) {
         const resRound = await callModelWithTools(conversation);
         const fcs = resRound.functionCalls;
@@ -1205,7 +1205,7 @@ export function createApiApp() {
                     {
                       text: replyText,
                       speechMetadata: {
-                        style: 'Crisp, attentive, loyal executive MCP dispatch assistant speaking to Sathana',
+                        style: 'Crisp, attentive, loyal executive MCP dispatch assistant speaking to Sir',
                       },
                     },
                   ],
@@ -1267,10 +1267,10 @@ export function createApiApp() {
         rawMessage.includes('API_KEY_INVALID') || rawMessage.includes('PERMISSION_DENIED');
       const status = isAuth ? 403 : isQuota ? 429 : 500;
       const friendlyMessage = isQuota
-        ? 'Gemini API rate limit reached briefly, Sathana. Please wait a few seconds and try again.'
+        ? 'Gemini API rate limit reached briefly, Sir. Please wait a few seconds and try again.'
         : isAuth
           ? 'Gemini API key permission issue. Please check Settings > Secrets.'
-          : 'Voice dispatch encountered a temporary error. Please try again, Sathana.';
+          : 'Voice dispatch encountered a temporary error. Please try again, Sir.';
       console.info(`Voice assist handled error (${status}):`, rawMessage.slice(0, 180));
       res.status(status).json({ error: friendlyMessage });
     }
